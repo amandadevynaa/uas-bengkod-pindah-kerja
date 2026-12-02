@@ -1,0 +1,9 @@
+# dokumen pribadi, tidak perlu di-upload
+Ketentuan.pdf
+Penilaian.pdf
+Materi_Penjelasan_UAS.pdf
+
+# file sementara
+__pycache__/
+.ipynb_checkpoints/
+data.zip

@@ -1,0 +1,432 @@
+{
+  "nama_model": "Random Forest",
+  "skenario": "Tuning",
+  "metrik_test": {
+    "Accuracy": 0.8593,
+    "Precision": 0.7088,
+    "Recall": 0.7393,
+    "F1-Score": 0.7237
+  },
+  "best_params": {
+    "model__n_estimators": "300",
+    "model__min_samples_split": "5",
+    "model__min_samples_leaf": "8",
+    "model__max_features": "sqrt",
+    "model__max_depth": "20"
+  },
+  "num_features": [
+    "indeks_pembangunan_kota",
+    "lama_pengalaman_thn",
+    "jeda_pindah_kerja_thn",
+    "jam_pelatihan",
+    "jumlah_modul_selesai",
+    "skor_kepuasan_kerja",
+    "persentase_kenaikan_gaji",
+    "estimasi_gaji_bulanan_juta"
+  ],
+  "cat_features": [
+    "kode_kota",
+    "jenis_kelamin",
+    "pengalaman_relevan",
+    "status_kuliah",
+    "pendidikan",
+    "jurusan",
+    "ukuran_perusahaan",
+    "tipe_perusahaan",
+    "sertifikasi_it",
+    "akses_lamaran_linkedin"
+  ],
+  "num_stats": {
+    "indeks_pembangunan_kota": {
+      "min": 0.448,
+      "max": 0.9490000000000001,
+      "median": 0.903
+    },
+    "lama_pengalaman_thn": {
+      "min": 0.0,
+      "max": 21.0,
+      "median": 9.0
+    },
+    "jeda_pindah_kerja_thn": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 1.0
+    },
+    "jam_pelatihan": {
+      "min": 1.0,
+      "max": 400.0,
+      "median": 47.0
+    },
+    "jumlah_modul_selesai": {
+      "min": 0.0,
+      "max": 44.0,
+      "median": 6.0
+    },
+    "skor_kepuasan_kerja": {
+      "min": 30.0,
+      "max": 90.0,
+      "median": 69.3
+    },
+    "persentase_kenaikan_gaji": {
+      "min": 0.0,
+      "max": 20.0,
+      "median": 11.38
+    },
+    "estimasi_gaji_bulanan_juta": {
+      "min": 0.22,
+      "max": 43.85,
+      "median": 17.91
+    }
+  },
+  "cat_options": {
+    "kode_kota": [
+      "K103",
+      "K21",
+      "K16",
+      "K114",
+      "K160",
+      "K136",
+      "K67",
+      "K75",
+      "K102",
+      "K104",
+      "K73",
+      "K100",
+      "K71",
+      "K11",
+      "K61",
+      "K90",
+      "K28",
+      "K23",
+      "K65",
+      "K36",
+      "K173",
+      "K83",
+      "K50",
+      "K116",
+      "K46",
+      "K162",
+      "K138",
+      "K19",
+      "K64",
+      "K45",
+      "K74",
+      "K97",
+      "K57",
+      "K149",
+      "K99",
+      "K159",
+      "K128",
+      "K41",
+      "K10",
+      "K165",
+      "K105",
+      "K123",
+      "K98",
+      "K101",
+      "K40",
+      "K89",
+      "K150",
+      "K145",
+      "K24",
+      "K115",
+      "K142",
+      "K152",
+      "K76",
+      "K158",
+      "K13",
+      "K27",
+      "K91",
+      "K70",
+      "K134",
+      "K143",
+      "K77",
+      "K78",
+      "K144",
+      "K20",
+      "K126",
+      "K14",
+      "K141",
+      "K118",
+      "K7",
+      "K93",
+      "K1",
+      "K53",
+      "K94",
+      "K176",
+      "K26",
+      "K84",
+      "K157",
+      "K30",
+      "K72",
+      "K9",
+      "K44",
+      "K69",
+      "K33",
+      "K80",
+      "K37",
+      "K175",
+      "K155",
+      "K54",
+      "K55",
+      "K12",
+      "K42",
+      "K117",
+      "K48",
+      "K43",
+      "K39",
+      "K167",
+      "K59",
+      "K133",
+      "K127",
+      "K131",
+      "K109",
+      "K106",
+      "K79",
+      "K146",
+      "K81",
+      "K180",
+      "K2",
+      "K120",
+      "K107",
+      "K179",
+      "K139",
+      "K62",
+      "K166",
+      "K25",
+      "K82",
+      "K8",
+      "K18",
+      "K31",
+      "K111",
+      "K129",
+      "K121",
+      "K171",
+      "K140"
+    ],
+    "jenis_kelamin": [
+      "Laki-laki",
+      "Perempuan",
+      "Lainnya"
+    ],
+    "pengalaman_relevan": [
+      "Ada",
+      "Tidak ada"
+    ],
+    "status_kuliah": [
+      "Tidak kuliah",
+      "Kuliah penuh waktu",
+      "Kuliah paruh waktu"
+    ],
+    "pendidikan": [
+      "S1",
+      "S2",
+      "SMA",
+      "S3",
+      "SD"
+    ],
+    "jurusan": [
+      "STEM",
+      "Humaniora",
+      "Lainnya",
+      "Bisnis",
+      "Seni",
+      "Tanpa jurusan"
+    ],
+    "ukuran_perusahaan": [
+      "50-99",
+      "100-500",
+      "10000+",
+      "10-49",
+      "1000-4999",
+      "<10",
+      "500-999",
+      "5000-9999"
+    ],
+    "tipe_perusahaan": [
+      "Swasta (PT)",
+      "Startup berpendanaan",
+      "Sektor publik",
+      "Startup tahap awal",
+      "LSM",
+      "Lainnya"
+    ],
+    "sertifikasi_it": [
+      "Tidak Ada",
+      "Data Science Bootcamp",
+      "SQL Performance Speci",
+      "Data Ethics Officer",
+      "Experiment Design Pro",
+      "Big Data Architect Li",
+      "Time Series Specialis",
+      "Cloud ETL Associate",
+      "ML Ops Foundations",
+      "AutoML Practitioner",
+      "NLP Engineer Basic",
+      "Applied Statistics Pr",
+      "Deep Learning Practit",
+      "Graph Analytics Cert",
+      "Computer Vision Start",
+      "Streaming Data Engine",
+      "Python Automation Cer",
+      "Certified Data Wrangl",
+      "Analytics Translator",
+      "Data Governance Basic",
+      "BI Dashboard Master",
+      "Feature Store Admin"
+    ],
+    "akses_lamaran_linkedin": [
+      "Tidak Pernah",
+      "Sering",
+      "Kadang"
+    ]
+  },
+  "perbandingan_model": [
+    {
+      "Model": "Decision Tree",
+      "Skenario": "Direct",
+      "Accuracy": 0.8896,
+      "Precision": 0.7875,
+      "Recall": 0.7662,
+      "F1-Score": 0.7767
+    },
+    {
+      "Model": "Random Forest",
+      "Skenario": "Direct",
+      "Accuracy": 0.9414,
+      "Precision": 0.902,
+      "Recall": 0.8595,
+      "F1-Score": 0.8803
+    },
+    {
+      "Model": "Voting",
+      "Skenario": "Direct",
+      "Accuracy": 0.8652,
+      "Precision": 0.8331,
+      "Recall": 0.5778,
+      "F1-Score": 0.6824
+    },
+    {
+      "Model": "Decision Tree",
+      "Skenario": "Preprocessing",
+      "Accuracy": 0.8064,
+      "Precision": 0.6066,
+      "Recall": 0.6346,
+      "F1-Score": 0.6203
+    },
+    {
+      "Model": "Random Forest",
+      "Skenario": "Preprocessing",
+      "Accuracy": 0.8583,
+      "Precision": 0.7379,
+      "Recall": 0.6691,
+      "F1-Score": 0.7018
+    },
+    {
+      "Model": "Voting",
+      "Skenario": "Preprocessing",
+      "Accuracy": 0.8353,
+      "Precision": 0.6431,
+      "Recall": 0.7623,
+      "F1-Score": 0.6977
+    },
+    {
+      "Model": "Decision Tree",
+      "Skenario": "Tuning",
+      "Accuracy": 0.8453,
+      "Precision": 0.6704,
+      "Recall": 0.7455,
+      "F1-Score": 0.706
+    },
+    {
+      "Model": "Random Forest",
+      "Skenario": "Tuning",
+      "Accuracy": 0.8593,
+      "Precision": 0.7088,
+      "Recall": 0.7393,
+      "F1-Score": 0.7237
+    },
+    {
+      "Model": "Voting",
+      "Skenario": "Tuning",
+      "Accuracy": 0.8301,
+      "Precision": 0.6226,
+      "Recall": 0.8084,
+      "F1-Score": 0.7034
+    }
+  ],
+  "feature_importance": [
+    {
+      "fitur": "akses_lamaran_linkedin",
+      "importance": 0.14114
+    },
+    {
+      "fitur": "skor_kepuasan_kerja",
+      "importance": 0.06494
+    },
+    {
+      "fitur": "ukuran_perusahaan",
+      "importance": 0.03998
+    },
+    {
+      "fitur": "kode_kota",
+      "importance": 0.03285
+    },
+    {
+      "fitur": "indeks_pembangunan_kota",
+      "importance": 0.03237
+    },
+    {
+      "fitur": "tipe_perusahaan",
+      "importance": 0.0275
+    },
+    {
+      "fitur": "persentase_kenaikan_gaji",
+      "importance": 0.02228
+    },
+    {
+      "fitur": "pendidikan",
+      "importance": 0.01094
+    },
+    {
+      "fitur": "jurusan",
+      "importance": 0.01081
+    },
+    {
+      "fitur": "lama_pengalaman_thn",
+      "importance": 0.00355
+    },
+    {
+      "fitur": "pengalaman_relevan",
+      "importance": 0.00268
+    },
+    {
+      "fitur": "jeda_pindah_kerja_thn",
+      "importance": 0.0015
+    },
+    {
+      "fitur": "estimasi_gaji_bulanan_juta",
+      "importance": 0.00137
+    },
+    {
+      "fitur": "jenis_kelamin",
+      "importance": 0.00113
+    },
+    {
+      "fitur": "jam_pelatihan",
+      "importance": 0.00096
+    },
+    {
+      "fitur": "status_kuliah",
+      "importance": 0.00083
+    },
+    {
+      "fitur": "jumlah_modul_selesai",
+      "importance": 0.00028
+    },
+    {
+      "fitur": "sertifikasi_it",
+      "importance": 0.00024
+    }
+  ]
+}
