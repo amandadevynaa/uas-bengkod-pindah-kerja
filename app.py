@@ -60,69 +60,96 @@ tab1, tab2 = st.tabs(["Cek Peserta", "Evaluasi Model"])
 with tab1:
     kiri, kanan = st.columns([3, 2], gap="large")
 
+    # semua input dikosongkan dulu, prediksi baru jalan setelah tombol ditekan
     with kiri:
-        with st.container(border=True):
-            st.markdown("**1. Lokasi dan pendidikan**")
-            kode_kota = st.selectbox("Kode kota", daftar_kota)
-            st.caption(f"Indeks pembangunan kota: **{indeks_kota[kode_kota]:.3f}**")
-            jurusan = st.radio("Jurusan", daftar_jurusan, horizontal=True)
+        with st.form("form_peserta", border=False):
+            with st.container(border=True):
+                st.markdown("**1. Lokasi dan pendidikan**")
+                kode_kota = st.selectbox("Kode kota", daftar_kota, index=None, placeholder="Pilih kode kota")
+                jurusan = st.radio("Jurusan", daftar_jurusan, index=None, horizontal=True)
 
-        with st.container(border=True):
-            st.markdown("**2. Tempat kerja**")
-            ukuran = st.select_slider("Ukuran perusahaan (jumlah karyawan)", daftar_ukuran, value="50-99")
-            jeda = st.select_slider("Jeda pindah kerja", daftar_jeda, value="1 th")
+            with st.container(border=True):
+                st.markdown("**2. Tempat kerja**")
+                ukuran = st.selectbox("Ukuran perusahaan (jumlah karyawan)", daftar_ukuran,
+                                      index=None, placeholder="Pilih ukuran perusahaan")
+                jeda = st.selectbox("Jeda pindah kerja", daftar_jeda, index=None, placeholder="Pilih jeda")
 
-        with st.container(border=True):
-            st.markdown("**3. Perasaan terhadap pekerjaan**")
-            kepuasan = st.slider("Skor kepuasan kerja", 30.0, 90.0, 70.0, step=0.1)
-            kenaikan = st.number_input("Kenaikan gaji terakhir (%)", 0.0, 20.0, 10.0, step=0.5)
-            linkedin = st.radio("Akses lamaran LinkedIn", daftar_linkedin, horizontal=True)
+            with st.container(border=True):
+                st.markdown("**3. Perasaan terhadap pekerjaan**")
+                kepuasan = st.number_input("Skor kepuasan kerja (30 - 90)", 30.0, 90.0, value=None,
+                                           step=0.1, placeholder="Contoh: 70")
+                kenaikan = st.number_input("Kenaikan gaji terakhir (%)", 0.0, 20.0, value=None,
+                                           step=0.5, placeholder="Contoh: 10")
+                linkedin = st.radio("Akses lamaran LinkedIn", daftar_linkedin, index=None, horizontal=True)
 
-    data_peserta = {
-        "kode_kota": kode_kota,
-        "indeks_pembangunan_kota": indeks_kota[kode_kota],
-        "jurusan": jurusan,
-        "ukuran_perusahaan": ukuran,
-        "jeda_pindah_kerja_thn": daftar_jeda.index(jeda),  # Belum pernah = 0, > 4 th = 5
-        "skor_kepuasan_kerja": kepuasan,
-        "persentase_kenaikan_gaji": kenaikan,
-        "akses_lamaran_linkedin": linkedin,
-    }
-    peluang = hitung_peluang(data_peserta)
+            tombol = st.form_submit_button("Prediksi", type="primary", use_container_width=True)
 
-    # pengaruh tiap input: input dikosongkan satu per satu,
-    # lalu dilihat peluangnya berubah berapa
-    input_dicek = {
-        "Kode kota": ["kode_kota", "indeks_pembangunan_kota"],
-        "Jurusan": ["jurusan"],
-        "Ukuran perusahaan": ["ukuran_perusahaan"],
-        "Jeda pindah kerja": ["jeda_pindah_kerja_thn"],
-        "Kepuasan kerja": ["skor_kepuasan_kerja"],
-        "Kenaikan gaji": ["persentase_kenaikan_gaji"],
-        "LinkedIn": ["akses_lamaran_linkedin"],
-    }
-    pengaruh = {}
-    for nama, kolom_list in input_dicek.items():
-        data_coba = data_peserta.copy()
-        for kolom in kolom_list:
-            data_coba[kolom] = np.nan
-        pengaruh[nama] = (peluang - hitung_peluang(data_coba)) * 100
-    pengaruh = pd.Series(pengaruh).sort_values()
+    isian = [kode_kota, jurusan, ukuran, jeda, kepuasan, kenaikan, linkedin]
+    if not tombol:
+        with kanan:
+            st.info("Isi semua data peserta di sebelah kiri, lalu tekan tombol **Prediksi**.")
+    elif None in isian:
+        with kanan:
+            st.warning("Masih ada input yang kosong. Lengkapi dulu semua isian ya.")
+    else:
+        data_peserta = {
+            "kode_kota": kode_kota,
+            "indeks_pembangunan_kota": indeks_kota[kode_kota],
+            "jurusan": jurusan,
+            "ukuran_perusahaan": ukuran,
+            "jeda_pindah_kerja_thn": daftar_jeda.index(jeda),  # Belum pernah = 0, > 4 th = 5
+            "skor_kepuasan_kerja": kepuasan,
+            "persentase_kenaikan_gaji": kenaikan,
+            "akses_lamaran_linkedin": linkedin,
+        }
+        peluang = hitung_peluang(data_peserta)
 
-    with kanan:
-        with st.container(border=True):
-            st.markdown("**Hasil prediksi**")
-            st.metric("Peluang ingin pindah kerja", f"{peluang:.0%}")
-            if peluang >= 0.5:
-                st.write("Kategori: **Berisiko pindah**")
-            else:
-                st.write("Kategori: **Cenderung bertahan**")
-            st.progress(float(peluang))
+        # pengaruh tiap input: input dikosongkan satu per satu,
+        # lalu dilihat peluangnya berubah berapa
+        input_dicek = {
+            "Kode kota": ["kode_kota", "indeks_pembangunan_kota"],
+            "Jurusan": ["jurusan"],
+            "Ukuran perusahaan": ["ukuran_perusahaan"],
+            "Jeda pindah kerja": ["jeda_pindah_kerja_thn"],
+            "Kepuasan kerja": ["skor_kepuasan_kerja"],
+            "Kenaikan gaji": ["persentase_kenaikan_gaji"],
+            "LinkedIn": ["akses_lamaran_linkedin"],
+        }
+        pengaruh = {}
+        for nama, kolom_list in input_dicek.items():
+            data_coba = data_peserta.copy()
+            for kolom in kolom_list:
+                data_coba[kolom] = np.nan
+            pengaruh[nama] = (peluang - hitung_peluang(data_coba)) * 100
+        pengaruh = pd.Series(pengaruh).sort_values()
 
-        with st.container(border=True):
-            st.markdown("**Input mana yang paling berpengaruh?**")
-            st.caption("Dalam poin persen. Positif = mendorong pindah, negatif = membuat bertahan.")
-            st.bar_chart(pengaruh, horizontal=True, color="#ff4fa3", height=260)
+        with kanan:
+            with st.container(border=True):
+                st.markdown("**Hasil prediksi**")
+                st.metric("Peluang ingin pindah kerja", f"{peluang:.0%}")
+                st.caption(f"Indeks pembangunan kota {kode_kota}: {indeks_kota[kode_kota]:.3f}")
+                if peluang >= 0.5:
+                    st.write("Kategori: **Berisiko pindah**")
+                else:
+                    st.write("Kategori: **Cenderung bertahan**")
+                st.progress(float(peluang))
+
+            # ringkasan input supaya kelihatan data apa yang diprediksi
+            with st.container(border=True):
+                st.markdown("**Data yang diinput**")
+                ringkasan = pd.DataFrame({
+                    "Isian": ["Kode kota", "Indeks pembangunan kota", "Jurusan", "Ukuran perusahaan",
+                              "Jeda pindah kerja", "Skor kepuasan kerja", "Kenaikan gaji terakhir",
+                              "Akses lamaran LinkedIn"],
+                    "Nilai": [kode_kota, f"{indeks_kota[kode_kota]:.3f}", jurusan, ukuran, jeda,
+                              f"{kepuasan:.1f}", f"{kenaikan:.1f}%", linkedin],
+                })
+                st.dataframe(ringkasan, hide_index=True, use_container_width=True)
+
+            with st.container(border=True):
+                st.markdown("**Input mana yang paling berpengaruh?**")
+                st.caption("Dalam poin persen. Positif = mendorong pindah, negatif = membuat bertahan.")
+                st.bar_chart(pengaruh, horizontal=True, color="#ff4fa3", height=260)
 
 # ---------- tab 2: evaluasi model ----------
 with tab2:
