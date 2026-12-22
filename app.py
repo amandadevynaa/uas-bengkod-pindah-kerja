@@ -76,10 +76,8 @@ with tab1:
 
             with st.container(border=True):
                 st.markdown("**3. Perasaan terhadap pekerjaan**")
-                kepuasan = st.number_input("Skor kepuasan kerja (30 - 90)", 30.0, 90.0, value=None,
-                                           step=0.1, placeholder="Contoh: 70")
-                kenaikan = st.number_input("Kenaikan gaji terakhir (%)", 0.0, 20.0, value=None,
-                                           step=0.5, placeholder="Contoh: 10")
+                kepuasan = st.slider("Skor kepuasan kerja", 30.0, 90.0, 70.0, step=0.1)
+                kenaikan = st.number_input("Kenaikan gaji terakhir (%)", 0.0, 20.0, 10.0, step=0.5)
                 linkedin = st.radio("Akses lamaran LinkedIn", daftar_linkedin, index=None, horizontal=True)
 
             tombol = st.form_submit_button("Prediksi", type="primary", use_container_width=True)
