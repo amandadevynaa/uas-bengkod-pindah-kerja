@@ -5,9 +5,10 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="Prediksi Pindah Kerja", layout="wide")
+st.set_page_config(page_title="Cek Peluang Pindah Kerja", layout="wide")
 
 
+# ---------- load model dan data ----------
 @st.cache_resource
 def load_model():
     return joblib.load("model/best_model.pkl")
@@ -19,126 +20,129 @@ def load_metadata():
         return json.load(f)
 
 
+@st.cache_data
+def load_indeks_kota():
+    # indeks pembangunan tiap kota diambil dari median di dataset
+    df = pd.read_csv("UAS_DS_BENGKOD.csv")
+    return df.groupby("kode_kota")["indeks_pembangunan_kota"].median().to_dict()
+
+
 model = load_model()
 meta = load_metadata()
-opsi = meta["cat_options"]
-stat = meta["num_stats"]
+indeks_kota = load_indeks_kota()
+
+semua_kolom = meta["num_features"] + meta["cat_features"]
+
+daftar_kota = sorted(meta["cat_options"]["kode_kota"], key=lambda kota: int(kota[1:]))
+daftar_jurusan = meta["cat_options"]["jurusan"]
+daftar_ukuran = ["<10", "10-49", "50-99", "100-500", "500-999", "1000-4999", "5000-9999", "10000+"]
+daftar_jeda = ["Belum pernah", "1 th", "2 th", "3 th", "4 th", "> 4 th"]
+daftar_linkedin = ["Tidak Pernah", "Kadang", "Sering"]
 
 
-def angka(label, col, step=1.0):
-    s = stat[col]
-    return st.number_input(label, float(s["min"]), float(s["max"]), float(s["median"]), step=step)
+def hitung_peluang(data):
+    # kolom yang tidak diinput dibiarkan kosong, nanti diisi imputer di pipeline
+    df = pd.DataFrame([data])
+    for kolom in semua_kolom:
+        if kolom not in df.columns:
+            df[kolom] = np.nan
+    return model.predict_proba(df[semua_kolom])[0][1]
 
 
-def pilih(label, col, boleh_kosong=False):
-    pilihan = opsi[col] + (["Tidak diketahui"] if boleh_kosong else [])
-    return st.selectbox(label, pilihan)
+# ---------- judul ----------
+st.markdown("## Cek Peluang Pindah Kerja")
+st.caption(f"UAS Bengkel Koding Data Science | Model: {meta['nama_model']} ({meta['skenario']}) | "
+           f"F1-Score: {meta['metrik_test']['F1-Score']:.3f}")
 
+tab1, tab2 = st.tabs(["Cek Peserta", "Evaluasi Model"])
 
-# ---------------- sidebar
-st.sidebar.header("Info Model")
-st.sidebar.write(f"Model: **{meta['nama_model']}** ({meta['skenario']})")
-for k, v in meta["metrik_test"].items():
-    st.sidebar.write(f"{k}: **{v:.3f}**")
-st.sidebar.caption("UAS Bengkel Koding Data Science - UDINUS")
-
-st.title("Prediksi Keinginan Pindah Kerja")
-st.write("Isi data peserta pelatihan, lalu klik **Prediksi** untuk melihat apakah peserta "
-         "kemungkinan ingin pindah kerja atau tidak.")
-
-tab1, tab2, tab3 = st.tabs(["Prediksi", "Performa Model", "Penjelasan Fitur"])
-
-# ---------------- tab prediksi
+# ---------- tab 1: input dan hasil prediksi ----------
 with tab1:
-    with st.form("form"):
-        c1, c2, c3 = st.columns(3)
-        with c1:
-            st.subheader("Profil")
-            kode_kota = pilih("Kode kota", "kode_kota")
-            indeks = angka("Indeks pembangunan kota (0-1)", "indeks_pembangunan_kota", 0.01)
-            jenis_kelamin = pilih("Jenis kelamin", "jenis_kelamin", True)
-            pendidikan = pilih("Pendidikan", "pendidikan", True)
-            jurusan = pilih("Jurusan", "jurusan", True)
-            status_kuliah = pilih("Status kuliah", "status_kuliah", True)
-        with c2:
-            st.subheader("Pekerjaan")
-            pengalaman_relevan = pilih("Pengalaman relevan", "pengalaman_relevan")
-            lama_pengalaman = angka("Lama pengalaman (tahun, 21 = >20)", "lama_pengalaman_thn")
-            jeda_pindah = angka("Jeda pindah kerja (tahun, 0 = belum pernah, 5 = >4)", "jeda_pindah_kerja_thn")
-            ukuran = pilih("Ukuran perusahaan", "ukuran_perusahaan", True)
-            tipe = pilih("Tipe perusahaan", "tipe_perusahaan", True)
-        with c3:
-            st.subheader("Kepuasan & Pelatihan")
-            kepuasan = angka("Skor kepuasan kerja", "skor_kepuasan_kerja")
-            kenaikan = angka("Kenaikan gaji (%)", "persentase_kenaikan_gaji", 0.5)
-            gaji = angka("Estimasi gaji bulanan (juta)", "estimasi_gaji_bulanan_juta", 0.5)
-            jam = angka("Jam pelatihan", "jam_pelatihan")
-            modul = angka("Jumlah modul selesai", "jumlah_modul_selesai")
-            sertifikasi = pilih("Sertifikasi IT", "sertifikasi_it")
-            linkedin = pilih("Akses lamaran kerja di LinkedIn", "akses_lamaran_linkedin")
+    kiri, kanan = st.columns([3, 2], gap="large")
 
-        submit = st.form_submit_button("Prediksi")
+    with kiri:
+        with st.container(border=True):
+            st.markdown("**1. Lokasi dan pendidikan**")
+            kode_kota = st.selectbox("Kode kota", daftar_kota)
+            st.caption(f"Indeks pembangunan kota: **{indeks_kota[kode_kota]:.3f}**")
+            jurusan = st.radio("Jurusan", daftar_jurusan, horizontal=True)
 
-    if submit:
-        input_data = {
-            "indeks_pembangunan_kota": indeks, "lama_pengalaman_thn": lama_pengalaman,
-            "jeda_pindah_kerja_thn": jeda_pindah, "jam_pelatihan": jam, "jumlah_modul_selesai": modul,
-            "skor_kepuasan_kerja": kepuasan, "persentase_kenaikan_gaji": kenaikan,
-            "estimasi_gaji_bulanan_juta": gaji, "kode_kota": kode_kota, "jenis_kelamin": jenis_kelamin,
-            "pengalaman_relevan": pengalaman_relevan, "status_kuliah": status_kuliah, "pendidikan": pendidikan,
-            "jurusan": jurusan, "ukuran_perusahaan": ukuran, "tipe_perusahaan": tipe, "sertifikasi_it": sertifikasi,
-            "akses_lamaran_linkedin": linkedin,
-        }
-        input_data = {k: (np.nan if v == "Tidak diketahui" else v) for k, v in input_data.items()}
-        df_input = pd.DataFrame([input_data])
-        df_input = df_input[meta["num_features"] + meta["cat_features"]]
+        with st.container(border=True):
+            st.markdown("**2. Tempat kerja**")
+            ukuran = st.select_slider("Ukuran perusahaan (jumlah karyawan)", daftar_ukuran, value="50-99")
+            jeda = st.select_slider("Jeda pindah kerja", daftar_jeda, value="1 th")
 
-        pred = model.predict(df_input)[0]
-        proba = model.predict_proba(df_input)[0][1]
+        with st.container(border=True):
+            st.markdown("**3. Perasaan terhadap pekerjaan**")
+            kepuasan = st.slider("Skor kepuasan kerja", 30.0, 90.0, 70.0, step=0.1)
+            kenaikan = st.number_input("Kenaikan gaji terakhir (%)", 0.0, 20.0, 10.0, step=0.5)
+            linkedin = st.radio("Akses lamaran LinkedIn", daftar_linkedin, horizontal=True)
 
-        if pred == 1:
-            st.error(f"Peserta diprediksi **INGIN PINDAH KERJA** (probabilitas {proba:.1%})")
-        else:
-            st.success(f"Peserta diprediksi **TIDAK INGIN PINDAH KERJA** (probabilitas pindah {proba:.1%})")
-        st.progress(float(proba))
+    data_peserta = {
+        "kode_kota": kode_kota,
+        "indeks_pembangunan_kota": indeks_kota[kode_kota],
+        "jurusan": jurusan,
+        "ukuran_perusahaan": ukuran,
+        "jeda_pindah_kerja_thn": daftar_jeda.index(jeda),  # Belum pernah = 0, > 4 th = 5
+        "skor_kepuasan_kerja": kepuasan,
+        "persentase_kenaikan_gaji": kenaikan,
+        "akses_lamaran_linkedin": linkedin,
+    }
+    peluang = hitung_peluang(data_peserta)
 
-        with st.expander("Data yang diinput"):
-            st.dataframe(df_input.T.astype(str))
+    # pengaruh tiap input: input dikosongkan satu per satu,
+    # lalu dilihat peluangnya berubah berapa
+    input_dicek = {
+        "Kode kota": ["kode_kota", "indeks_pembangunan_kota"],
+        "Jurusan": ["jurusan"],
+        "Ukuran perusahaan": ["ukuran_perusahaan"],
+        "Jeda pindah kerja": ["jeda_pindah_kerja_thn"],
+        "Kepuasan kerja": ["skor_kepuasan_kerja"],
+        "Kenaikan gaji": ["persentase_kenaikan_gaji"],
+        "LinkedIn": ["akses_lamaran_linkedin"],
+    }
+    pengaruh = {}
+    for nama, kolom_list in input_dicek.items():
+        data_coba = data_peserta.copy()
+        for kolom in kolom_list:
+            data_coba[kolom] = np.nan
+        pengaruh[nama] = (peluang - hitung_peluang(data_coba)) * 100
+    pengaruh = pd.Series(pengaruh).sort_values()
 
-# ---------------- tab performa model
+    with kanan:
+        with st.container(border=True):
+            st.markdown("**Hasil prediksi**")
+            st.metric("Peluang ingin pindah kerja", f"{peluang:.0%}")
+            if peluang >= 0.5:
+                st.write("Kategori: **Berisiko pindah**")
+            else:
+                st.write("Kategori: **Cenderung bertahan**")
+            st.progress(float(peluang))
+
+        with st.container(border=True):
+            st.markdown("**Input mana yang paling berpengaruh?**")
+            st.caption("Dalam poin persen. Positif = mendorong pindah, negatif = membuat bertahan.")
+            st.bar_chart(pengaruh, horizontal=True, color="#ff4fa3", height=260)
+
+# ---------- tab 2: evaluasi model ----------
 with tab2:
-    st.subheader("Perbandingan 9 Model")
+    metrik = meta["metrik_test"]
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Accuracy", f"{metrik['Accuracy']:.3f}")
+    k2.metric("Precision", f"{metrik['Precision']:.3f}")
+    k3.metric("Recall", f"{metrik['Recall']:.3f}")
+    k4.metric("F1-Score", f"{metrik['F1-Score']:.3f}")
+
     hasil = pd.DataFrame(meta["perbandingan_model"])
+    st.markdown("**F1-Score 9 model (3 algoritma x 3 skenario)**")
+    st.bar_chart(hasil.pivot(index="Skenario", columns="Model", values="F1-Score"), stack=False)
     st.dataframe(hasil, hide_index=True)
-    st.bar_chart(hasil.pivot(index="Model", columns="Skenario", values="F1-Score"), stack=False)
     st.caption("Skenario Direct masih memakai kolom leakage (sudah_ajukan_resign) dan data duplikat, "
                "jadi model terbaik dipilih dari skenario Preprocessing/Tuning.")
 
-    if meta["best_params"]:
-        st.subheader("Parameter Terbaik")
-        st.json(meta["best_params"])
+    st.markdown("**Feature importance**")
+    importance = pd.DataFrame(meta["feature_importance"]).set_index("fitur")
+    st.bar_chart(importance, horizontal=True, color="#ff4fa3")
 
-    st.subheader("Feature Importance")
-    imp = pd.DataFrame(meta["feature_importance"]).set_index("fitur")
-    st.bar_chart(imp, horizontal=True)
-
-# ---------------- tab penjelasan fitur
-with tab3:
-    st.table(pd.DataFrame({
-        "Fitur": ["Indeks pembangunan kota", "Lama pengalaman", "Jeda pindah kerja", "Ukuran perusahaan",
-                  "Tipe perusahaan", "Skor kepuasan kerja", "Kenaikan gaji", "Estimasi gaji",
-                  "Jam pelatihan", "Modul selesai", "Sertifikasi IT", "Akses lamaran LinkedIn"],
-        "Keterangan": ["Tingkat kemajuan kota tempat tinggal (0-1)",
-                       "Total pengalaman kerja dalam tahun",
-                       "Jarak tahun antara pekerjaan sebelumnya dan sekarang",
-                       "Jumlah karyawan di perusahaan saat ini",
-                       "Jenis perusahaan tempat bekerja sekarang",
-                       "Seberapa puas peserta dengan pekerjaannya",
-                       "Persentase kenaikan gaji terakhir",
-                       "Perkiraan gaji per bulan (juta rupiah)",
-                       "Jumlah jam pelatihan yang sudah diikuti",
-                       "Jumlah modul pelatihan yang sudah selesai",
-                       "Sertifikasi IT yang dimiliki",
-                       "Seberapa sering peserta melihat lowongan kerja di LinkedIn"],
-    }))
-    st.info("Pilih 'Tidak diketahui' kalau datanya tidak ada. Model sudah dilatih untuk menangani data kosong.")
+    st.markdown("**Parameter terbaik hasil tuning**")
+    st.json(meta["best_params"])
