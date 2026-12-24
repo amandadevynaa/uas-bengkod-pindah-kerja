@@ -7,25 +7,20 @@ import streamlit as st
 
 st.set_page_config(page_title="Cek Peluang Pindah Kerja", layout="wide")
 
-
-# ---------- load model dan data ----------
+# load model dan metadata
 @st.cache_resource
 def load_model():
     return joblib.load("model/best_model.pkl")
-
 
 @st.cache_data
 def load_metadata():
     with open("model/metadata.json") as f:
         return json.load(f)
 
-
 @st.cache_data
 def load_indeks_kota():
-    # indeks pembangunan tiap kota diambil dari median di dataset
     df = pd.read_csv("UAS_DS_BENGKOD.csv")
     return df.groupby("kode_kota")["indeks_pembangunan_kota"].median().to_dict()
-
 
 model = load_model()
 meta = load_metadata()
@@ -33,34 +28,30 @@ indeks_kota = load_indeks_kota()
 
 semua_kolom = meta["num_features"] + meta["cat_features"]
 
-daftar_kota = sorted(meta["cat_options"]["kode_kota"], key=lambda kota: int(kota[1:]))
+daftar_kota = sorted(meta["cat_options"]["kode_kota"], key=lambda k: int(k[1:]))
 daftar_jurusan = meta["cat_options"]["jurusan"]
 daftar_ukuran = ["<10", "10-49", "50-99", "100-500", "500-999", "1000-4999", "5000-9999", "10000+"]
 daftar_jeda = ["Belum pernah", "1 th", "2 th", "3 th", "4 th", "> 4 th"]
 daftar_linkedin = ["Tidak Pernah", "Kadang", "Sering"]
 
-
 def hitung_peluang(data):
-    # kolom yang tidak diinput dibiarkan kosong, nanti diisi imputer di pipeline
     df = pd.DataFrame([data])
-    for kolom in semua_kolom:
-        if kolom not in df.columns:
-            df[kolom] = np.nan
+    for kol in semua_kolom:
+        if kol not in df.columns:
+            df[kol] = np.nan
     return model.predict_proba(df[semua_kolom])[0][1]
 
-
-# ---------- judul ----------
+# judul
 st.markdown("## Cek Peluang Pindah Kerja")
 st.caption(f"UAS Bengkel Koding Data Science | Model: {meta['nama_model']} ({meta['skenario']}) | "
            f"F1-Score: {meta['metrik_test']['F1-Score']:.3f}")
 
 tab1, tab2 = st.tabs(["Cek Peserta", "Evaluasi Model"])
 
-# ---------- tab 1: input dan hasil prediksi ----------
+# tab 1 - input dan prediksi
 with tab1:
     kiri, kanan = st.columns([3, 2], gap="large")
 
-    # semua input dikosongkan dulu, prediksi baru jalan setelah tombol ditekan
     with kiri:
         with st.form("form_peserta", border=False):
             with st.container(border=True):
@@ -85,25 +76,24 @@ with tab1:
     isian = [kode_kota, jurusan, ukuran, jeda, kepuasan, kenaikan, linkedin]
     if not tombol:
         with kanan:
-            st.info("Isi semua data peserta di sebelah kiri, lalu tekan tombol **Prediksi**.")
+            st.info("Isi semua data di sebelah kiri, lalu tekan **Prediksi**.")
     elif None in isian:
         with kanan:
-            st.warning("Masih ada input yang kosong. Lengkapi dulu semua isian ya.")
+            st.warning("Masih ada yang kosong, lengkapi dulu ya.")
     else:
         data_peserta = {
             "kode_kota": kode_kota,
             "indeks_pembangunan_kota": indeks_kota[kode_kota],
             "jurusan": jurusan,
             "ukuran_perusahaan": ukuran,
-            "jeda_pindah_kerja_thn": daftar_jeda.index(jeda),  # Belum pernah = 0, > 4 th = 5
+            "jeda_pindah_kerja_thn": daftar_jeda.index(jeda),
             "skor_kepuasan_kerja": kepuasan,
             "persentase_kenaikan_gaji": kenaikan,
             "akses_lamaran_linkedin": linkedin,
         }
         peluang = hitung_peluang(data_peserta)
 
-        # pengaruh tiap input: input dikosongkan satu per satu,
-        # lalu dilihat peluangnya berubah berapa
+        # cek pengaruh tiap input (dikosongkan satu-satu, lihat peluangnya berubah berapa)
         input_dicek = {
             "Kode kota": ["kode_kota", "indeks_pembangunan_kota"],
             "Jurusan": ["jurusan"],
@@ -114,10 +104,10 @@ with tab1:
             "LinkedIn": ["akses_lamaran_linkedin"],
         }
         pengaruh = {}
-        for nama, kolom_list in input_dicek.items():
+        for nama, kol_list in input_dicek.items():
             data_coba = data_peserta.copy()
-            for kolom in kolom_list:
-                data_coba[kolom] = np.nan
+            for kol in kol_list:
+                data_coba[kol] = np.nan
             pengaruh[nama] = (peluang - hitung_peluang(data_coba)) * 100
         pengaruh = pd.Series(pengaruh).sort_values()
 
@@ -125,31 +115,29 @@ with tab1:
             with st.container(border=True):
                 st.markdown("**Hasil prediksi**")
                 st.metric("Peluang ingin pindah kerja", f"{peluang:.0%}")
-                st.caption(f"Indeks pembangunan kota {kode_kota}: {indeks_kota[kode_kota]:.3f}")
+                st.caption(f"Indeks kota {kode_kota}: {indeks_kota[kode_kota]:.3f}")
                 if peluang >= 0.5:
                     st.write("Kategori: **Berisiko pindah**")
                 else:
                     st.write("Kategori: **Cenderung bertahan**")
                 st.progress(float(peluang))
 
-            # ringkasan input supaya kelihatan data apa yang diprediksi
             with st.container(border=True):
                 st.markdown("**Data yang diinput**")
                 ringkasan = pd.DataFrame({
-                    "Isian": ["Kode kota", "Indeks pembangunan kota", "Jurusan", "Ukuran perusahaan",
-                              "Jeda pindah kerja", "Skor kepuasan kerja", "Kenaikan gaji terakhir",
-                              "Akses lamaran LinkedIn"],
+                    "Isian": ["Kode kota", "Indeks kota", "Jurusan", "Ukuran perusahaan",
+                              "Jeda pindah kerja", "Kepuasan kerja", "Kenaikan gaji", "LinkedIn"],
                     "Nilai": [kode_kota, f"{indeks_kota[kode_kota]:.3f}", jurusan, ukuran, jeda,
                               f"{kepuasan:.1f}", f"{kenaikan:.1f}%", linkedin],
                 })
                 st.dataframe(ringkasan, hide_index=True, use_container_width=True)
 
             with st.container(border=True):
-                st.markdown("**Input mana yang paling berpengaruh?**")
-                st.caption("Dalam poin persen. Positif = mendorong pindah, negatif = membuat bertahan.")
-                st.bar_chart(pengaruh, horizontal=True, color="#ff4fa3", height=260)
+                st.markdown("**Pengaruh tiap input**")
+                st.caption("Positif = dorong pindah, negatif = bikin bertahan (dalam poin persen)")
+                st.bar_chart(pengaruh, horizontal=True, height=260)
 
-# ---------- tab 2: evaluasi model ----------
+# tab 2 - evaluasi model
 with tab2:
     metrik = meta["metrik_test"]
     k1, k2, k3, k4 = st.columns(4)
@@ -159,15 +147,15 @@ with tab2:
     k4.metric("F1-Score", f"{metrik['F1-Score']:.3f}")
 
     hasil = pd.DataFrame(meta["perbandingan_model"])
-    st.markdown("**F1-Score 9 model (3 algoritma x 3 skenario)**")
+    st.markdown("**F1-Score semua model**")
     st.bar_chart(hasil.pivot(index="Skenario", columns="Model", values="F1-Score"), stack=False)
     st.dataframe(hasil, hide_index=True)
-    st.caption("Skenario Direct masih memakai kolom leakage (sudah_ajukan_resign) dan data duplikat, "
-               "jadi model terbaik dipilih dari skenario Preprocessing/Tuning.")
+    st.caption("Direct masih pakai kolom leakage dan data duplikat, "
+               "jadi model terbaik dipilih dari Preprocessing/Tuning.")
 
     st.markdown("**Feature importance**")
-    importance = pd.DataFrame(meta["feature_importance"]).set_index("fitur")
-    st.bar_chart(importance, horizontal=True, color="#ff4fa3")
+    imp = pd.DataFrame(meta["feature_importance"]).set_index("fitur")
+    st.bar_chart(imp, horizontal=True)
 
-    st.markdown("**Parameter terbaik hasil tuning**")
+    st.markdown("**Parameter terbaik**")
     st.json(meta["best_params"])

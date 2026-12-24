@@ -2,10 +2,10 @@
   "nama_model": "Random Forest",
   "skenario": "Tuning",
   "metrik_test": {
-    "Accuracy": 0.8593,
-    "Precision": 0.7088,
+    "Accuracy": 0.8601,
+    "Precision": 0.711,
     "Recall": 0.7393,
-    "F1-Score": 0.7237
+    "F1-Score": 0.7248
   },
   "best_params": {
     "model__n_estimators": "300",
@@ -36,48 +36,6 @@
     "sertifikasi_it",
     "akses_lamaran_linkedin"
   ],
-  "num_stats": {
-    "indeks_pembangunan_kota": {
-      "min": 0.448,
-      "max": 0.9490000000000001,
-      "median": 0.903
-    },
-    "lama_pengalaman_thn": {
-      "min": 0.0,
-      "max": 21.0,
-      "median": 9.0
-    },
-    "jeda_pindah_kerja_thn": {
-      "min": 0.0,
-      "max": 5.0,
-      "median": 1.0
-    },
-    "jam_pelatihan": {
-      "min": 1.0,
-      "max": 400.0,
-      "median": 47.0
-    },
-    "jumlah_modul_selesai": {
-      "min": 0.0,
-      "max": 44.0,
-      "median": 6.0
-    },
-    "skor_kepuasan_kerja": {
-      "min": 30.0,
-      "max": 90.0,
-      "median": 69.3
-    },
-    "persentase_kenaikan_gaji": {
-      "min": 0.0,
-      "max": 20.0,
-      "median": 11.38
-    },
-    "estimasi_gaji_bulanan_juta": {
-      "min": 0.22,
-      "max": 43.85,
-      "median": 17.91
-    }
-  },
   "cat_options": {
     "kode_kota": [
       "K103",
@@ -206,6 +164,7 @@
     ],
     "jenis_kelamin": [
       "Laki-laki",
+      "Tidak diketahui",
       "Perempuan",
       "Lainnya"
     ],
@@ -216,17 +175,20 @@
     "status_kuliah": [
       "Tidak kuliah",
       "Kuliah penuh waktu",
-      "Kuliah paruh waktu"
+      "Kuliah paruh waktu",
+      "Tidak diketahui"
     ],
     "pendidikan": [
       "S1",
       "S2",
       "SMA",
+      "Tidak diketahui",
       "S3",
       "SD"
     ],
     "jurusan": [
       "STEM",
+      "Tidak diketahui",
       "Humaniora",
       "Lainnya",
       "Bisnis",
@@ -234,6 +196,7 @@
       "Tanpa jurusan"
     ],
     "ukuran_perusahaan": [
+      "Tidak diketahui",
       "50-99",
       "100-500",
       "10000+",
@@ -245,6 +208,7 @@
     ],
     "tipe_perusahaan": [
       "Swasta (PT)",
+      "Tidak diketahui",
       "Startup berpendanaan",
       "Sektor publik",
       "Startup tahap awal",
@@ -309,124 +273,124 @@
     {
       "Model": "Decision Tree",
       "Skenario": "Preprocessing",
-      "Accuracy": 0.8064,
-      "Precision": 0.6066,
-      "Recall": 0.6346,
-      "F1-Score": 0.6203
+      "Accuracy": 0.8048,
+      "Precision": 0.6032,
+      "Recall": 0.6335,
+      "F1-Score": 0.618
     },
     {
       "Model": "Random Forest",
       "Skenario": "Preprocessing",
       "Accuracy": 0.8583,
-      "Precision": 0.7379,
-      "Recall": 0.6691,
-      "F1-Score": 0.7018
+      "Precision": 0.7395,
+      "Recall": 0.666,
+      "F1-Score": 0.7008
     },
     {
       "Model": "Voting",
       "Skenario": "Preprocessing",
-      "Accuracy": 0.8353,
-      "Precision": 0.6431,
-      "Recall": 0.7623,
-      "F1-Score": 0.6977
+      "Accuracy": 0.8361,
+      "Precision": 0.6441,
+      "Recall": 0.7654,
+      "F1-Score": 0.6995
     },
     {
       "Model": "Decision Tree",
       "Skenario": "Tuning",
-      "Accuracy": 0.8453,
-      "Precision": 0.6704,
-      "Recall": 0.7455,
-      "F1-Score": 0.706
+      "Accuracy": 0.8455,
+      "Precision": 0.6695,
+      "Recall": 0.7508,
+      "F1-Score": 0.7078
     },
     {
       "Model": "Random Forest",
       "Skenario": "Tuning",
-      "Accuracy": 0.8593,
-      "Precision": 0.7088,
+      "Accuracy": 0.8601,
+      "Precision": 0.711,
       "Recall": 0.7393,
-      "F1-Score": 0.7237
+      "F1-Score": 0.7248
     },
     {
       "Model": "Voting",
       "Skenario": "Tuning",
-      "Accuracy": 0.8301,
-      "Precision": 0.6226,
-      "Recall": 0.8084,
-      "F1-Score": 0.7034
+      "Accuracy": 0.8366,
+      "Precision": 0.6388,
+      "Recall": 0.7927,
+      "F1-Score": 0.7075
     }
   ],
   "feature_importance": [
     {
       "fitur": "akses_lamaran_linkedin",
-      "importance": 0.14114
+      "importance": 0.14418
     },
     {
       "fitur": "skor_kepuasan_kerja",
-      "importance": 0.06494
+      "importance": 0.06434
     },
     {
       "fitur": "ukuran_perusahaan",
-      "importance": 0.03998
+      "importance": 0.03961
     },
     {
       "fitur": "kode_kota",
-      "importance": 0.03285
+      "importance": 0.03726
     },
     {
       "fitur": "indeks_pembangunan_kota",
-      "importance": 0.03237
-    },
-    {
-      "fitur": "tipe_perusahaan",
-      "importance": 0.0275
+      "importance": 0.02951
     },
     {
       "fitur": "persentase_kenaikan_gaji",
-      "importance": 0.02228
+      "importance": 0.02498
     },
     {
-      "fitur": "pendidikan",
-      "importance": 0.01094
+      "fitur": "tipe_perusahaan",
+      "importance": 0.02441
     },
     {
       "fitur": "jurusan",
-      "importance": 0.01081
+      "importance": 0.01139
     },
     {
-      "fitur": "lama_pengalaman_thn",
-      "importance": 0.00355
+      "fitur": "pendidikan",
+      "importance": 0.0081
     },
     {
       "fitur": "pengalaman_relevan",
-      "importance": 0.00268
+      "importance": 0.00511
+    },
+    {
+      "fitur": "lama_pengalaman_thn",
+      "importance": 0.00438
     },
     {
       "fitur": "jeda_pindah_kerja_thn",
-      "importance": 0.0015
+      "importance": 0.00306
     },
     {
       "fitur": "estimasi_gaji_bulanan_juta",
-      "importance": 0.00137
-    },
-    {
-      "fitur": "jenis_kelamin",
-      "importance": 0.00113
-    },
-    {
-      "fitur": "jam_pelatihan",
-      "importance": 0.00096
+      "importance": 0.0027
     },
     {
       "fitur": "status_kuliah",
-      "importance": 0.00083
-    },
-    {
-      "fitur": "jumlah_modul_selesai",
-      "importance": 0.00028
+      "importance": 0.00156
     },
     {
       "fitur": "sertifikasi_it",
-      "importance": 0.00024
+      "importance": 0.0015
+    },
+    {
+      "fitur": "jumlah_modul_selesai",
+      "importance": 0.00085
+    },
+    {
+      "fitur": "jenis_kelamin",
+      "importance": 0.00053
+    },
+    {
+      "fitur": "jam_pelatihan",
+      "importance": 0.00033
     }
   ]
 }
